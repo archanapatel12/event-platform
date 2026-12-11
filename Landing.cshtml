@@ -1,0 +1,156 @@
+@model LandingVm
+@{
+    Layout = "_PublicLayout";
+    var ev = Model.Ev;
+    var fontUrl = Themes.Font(ev.FontFamily).Url;
+    var heading = string.IsNullOrWhiteSpace(ev.HeroHeading) ? ev.Name : ev.HeroHeading;
+    var highlights = ContentParser.Lines(ev.Highlights);
+    var open = Model.State == RegState.Open;
+    var enabled = open && !Model.IsPreview;
+    var tpl = ev.Template == "modern" ? "modern" : "classic";
+    var formError = Model.Err("form");
+    ViewData["Title"] = ev.Name;
+}
+@section Head {
+    <link rel="stylesheet" href="@fontUrl" />
+    <style>:root { @Html.Raw(Themes.CssVars(ev)) }</style>
+}
+
+<div class="ev-page tpl-@tpl">
+    @if (Model.IsPreview)
+    {
+        <div class="ev-preview-bar">
+            <span>Preview. Only you can see this page, and the form is disabled.</span>
+            <a asp-controller="Events" asp-action="Manage" asp-route-id="@ev.Id">Back to event</a>
+        </div>
+    }
+
+    <header class="ev-hero @(ev.BannerPath != null ? "has-banner" : "")" style="@(ev.BannerPath != null ? "background-image:url('" + ev.BannerPath + "')" : null)">
+        <div class="ev-hero-inner">
+            @if (!string.IsNullOrEmpty(ev.LogoPath))
+            {
+                <img class="ev-logo" src="@ev.LogoPath" alt="@ev.Name logo" />
+            }
+            <span class="ev-pill">@ev.Category</span>
+            <h1>@heading</h1>
+            @if (!string.IsNullOrWhiteSpace(ev.HeroSubheading))
+            {
+                <p class="ev-sub">@ev.HeroSubheading</p>
+            }
+            <ul class="ev-meta">
+                <li>@ev.EventDate.ToString("dddd, d MMMM yyyy")</li>
+                <li>@ev.StartTime.ToString("h:mm tt") to @ev.EndTime.ToString("h:mm tt")</li>
+                <li>@(ev.IsOnline ? "Online event" : ev.Venue)</li>
+            </ul>
+            @if (highlights.Count > 0)
+            {
+                <ul class="ev-chips">
+                    @foreach (var h in highlights) { <li>@h</li> }
+                </ul>
+            }
+            @if (open || Model.IsPreview)
+            {
+                <a href="#register" class="ev-cta">Register now</a>
+            }
+        </div>
+    </header>
+
+    @if (ev.Status == EventStatus.Cancelled)
+    {
+        <div class="ev-notice bad">This event has been cancelled.</div>
+    }
+
+    <div class="ev-layout">
+        <div class="ev-content">
+            @foreach (var s in Model.Sections)
+            {
+                <partial name="~/Views/Public/_Section.cshtml" model="new SectionCtx(s, ev)" />
+            }
+        </div>
+
+        <aside class="ev-aside">
+            <div class="ev-card" id="register">
+                <h2>Register</h2>
+
+                @if (formError != null)
+                {
+                    <div class="alert alert-danger py-2">@formError</div>
+                }
+
+                @if (!open && !Model.IsPreview)
+                {
+                    <p class="ev-closed">@RegistrationRules.Message(Model.State, ev)</p>
+                }
+                else
+                {
+                    <p class="ev-seats">
+                        <strong>@Model.Seats.TotalRemaining</strong> seats remaining
+                        @if (ev.RegEnd.HasValue) { <span class="ev-muted"> &middot; closes @ev.RegEnd.Value.ToString("d MMM, h:mm tt")</span> }
+                    </p>
+
+                    <form asp-controller="Public" asp-action="Register" asp-route-slug="@ev.Slug" method="post" id="regForm">
+                        <fieldset disabled="@(!enabled)">
+                            <div class="mb-3">
+                                <label class="form-label" for="name">Full name <span class="req">*</span></label>
+                                <input type="text" class="form-control @(Model.Err("name") != null ? "is-invalid" : "")" id="name" name="name" value="@Model.Val("name")" required minlength="2" maxlength="100" autocomplete="name" />
+                                @if (Model.Err("name") is string nameErr) { <div class="invalid-feedback d-block">@nameErr</div> }
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="email">Email <span class="req">*</span></label>
+                                <input type="email" class="form-control @(Model.Err("email") != null ? "is-invalid" : "")" id="email" name="email" value="@Model.Val("email")" required maxlength="150" autocomplete="email" />
+                                @if (Model.Err("email") is string emailErr) { <div class="invalid-feedback d-block">@emailErr</div> }
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="form-label">Ticket <span class="req">*</span></div>
+                                @foreach (var t in Model.Tickets)
+                                {
+                                    var left = Model.Seats.Remaining.GetValueOrDefault(t.Id);
+                                    var chosen = Model.Val("ticket") == t.Id.ToString() || (Model.Val("ticket") == "" && Model.Tickets.Count == 1 && left > 0);
+                                    <label class="ev-ticket @(left == 0 ? "soldout" : "")">
+                                        <input type="radio" name="ticket" value="@t.Id" required disabled="@(left == 0)" checked="@chosen" />
+                                        <span class="ev-ticket-body">
+                                            <strong>@t.Name</strong>
+                                            @if (!string.IsNullOrWhiteSpace(t.Description)) { <small>@t.Description</small> }
+                                        </span>
+                                        <span class="ev-seatpill @(left > 0 && left <= 10 ? "low" : "")">@(left == 0 ? "Sold out" : left + " left")</span>
+                                    </label>
+                                }
+                                @if (Model.Err("ticket") is string ticketErr) { <div class="invalid-feedback d-block">@ticketErr</div> }
+                            </div>
+
+                            @foreach (var f in Model.Fields)
+                            {
+                                <partial name="~/Views/Public/_FieldInput.cshtml" model="new FieldCtx(f, Model)" />
+                            }
+
+                            <button type="submit" class="ev-submit" id="regBtn">Complete registration</button>
+                        </fieldset>
+                    </form>
+                    <p class="ev-small ev-muted mt-3 mb-0">Registration is free. A confirmation email is sent after you register.</p>
+                }
+            </div>
+        </aside>
+    </div>
+
+    <footer class="ev-footer">Organized by @ev.OrganizerName</footer>
+</div>
+
+@section Scripts {
+<script>
+    (function () {
+        var form = document.getElementById('regForm');
+        if (form) {
+            form.addEventListener('submit', function () {
+                var btn = document.getElementById('regBtn');
+                if (form.checkValidity()) { window.setTimeout(function () { btn.disabled = true; btn.textContent = 'Registering...'; }, 0); }
+            });
+        }
+        var firstError = document.querySelector('.is-invalid, .invalid-feedback.d-block, .alert-danger');
+        if (firstError) {
+            var card = document.getElementById('register');
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    })();
+</script>
+}

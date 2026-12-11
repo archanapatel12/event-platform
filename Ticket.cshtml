@@ -1,0 +1,36 @@
+@model Registration
+@{
+    Layout = "_PublicLayout";
+    var ev = Model.Event;
+    var fontUrl = Themes.Font(ev.FontFamily).Url;
+    ViewData["Title"] = "Ticket " + Model.Code;
+}
+@section Head {
+    <link rel="stylesheet" href="@fontUrl" />
+    <style>:root { @Html.Raw(Themes.CssVars(ev)) }</style>
+}
+<div class="ev-page">
+    <div class="ev-ticketpage">
+        <div class="ev-ticketcard">
+            <div class="ev-ticket-top">
+                <span class="ev-pill">@Model.TicketCategory.Name</span>
+                <h1>@ev.Name</h1>
+                <div>@ev.EventDate.ToString("dddd, d MMMM yyyy") &middot; @ev.StartTime.ToString("h:mm tt")</div>
+                <div>@(ev.IsOnline ? "Online event" : ev.Venue)</div>
+            </div>
+            <div class="ev-ticket-bottom">
+                <div>
+                    <div class="ev-muted ev-small">Attendee</div>
+                    <strong>@Model.Name</strong>
+                    <div class="ev-muted ev-small mt-3">Registration ID</div>
+                    <strong class="ev-mono">@Model.Code</strong>
+                </div>
+                <img class="ev-qr" src="@Url.Action("Qr", "Public", new { code = Model.Code })" alt="QR code for registration @Model.Code" width="150" height="150" />
+            </div>
+        </div>
+        <div class="d-flex gap-2 justify-content-center mt-4 ev-noprint">
+            <button type="button" class="ev-cta" onclick="window.print()">Print or save as PDF</button>
+            <a class="ev-cta ghost" asp-action="Landing" asp-route-slug="@ev.Slug">Event page</a>
+        </div>
+    </div>
+</div>

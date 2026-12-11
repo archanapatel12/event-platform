@@ -1,0 +1,73 @@
+@model FieldCtx
+@{
+    var f = Model.Field;
+    var vm = Model.Vm;
+    var key = "f_" + f.Id;
+    var err = vm.Err(key);
+    var cls = "form-control" + (err != null ? " is-invalid" : "");
+    var val = vm.Val(key);
+    var opts = f.OptionList();
+}
+<div class="mb-3">
+    @if (f.FieldType == FieldType.Radio || f.FieldType == FieldType.Checkbox)
+    {
+        <div class="form-label">@f.Label @if (f.IsRequired) { <span class="req">*</span> }</div>
+        for (var i = 0; i < opts.Count; i++)
+        {
+            var id = key + "_" + i;
+            <div class="form-check">
+                @if (f.FieldType == FieldType.Radio)
+                {
+                    <input class="form-check-input" type="radio" id="@id" name="@key" value="@opts[i]" required="@f.IsRequired" checked="@(val == opts[i])" />
+                }
+                else
+                {
+                    <input class="form-check-input" type="checkbox" id="@id" name="@key" value="@opts[i]" checked="@vm.Has(key, opts[i])" />
+                }
+                <label class="form-check-label" for="@id">@opts[i]</label>
+            </div>
+        }
+    }
+    else
+    {
+        <label class="form-label" for="@key">@f.Label @if (f.IsRequired) { <span class="req">*</span> }</label>
+        if (f.FieldType == FieldType.Text)
+        {
+            <input type="text" class="@cls" id="@key" name="@key" value="@val" required="@f.IsRequired" minlength="@f.MinValue" maxlength="@(f.MaxValue ?? 500)" />
+        }
+        else if (f.FieldType == FieldType.LongText)
+        {
+            <textarea class="@cls" id="@key" name="@key" rows="3" required="@f.IsRequired" minlength="@f.MinValue" maxlength="@(f.MaxValue ?? 2000)">@val</textarea>
+        }
+        else if (f.FieldType == FieldType.Email)
+        {
+            <input type="email" class="@cls" id="@key" name="@key" value="@val" required="@f.IsRequired" maxlength="150" autocomplete="email" />
+        }
+        else if (f.FieldType == FieldType.Phone)
+        {
+            <input type="tel" inputmode="tel" class="@cls" id="@key" name="@key" value="@val" required="@f.IsRequired" minlength="7" maxlength="20" autocomplete="tel" />
+        }
+        else if (f.FieldType == FieldType.Number)
+        {
+            <input type="number" step="any" class="@cls" id="@key" name="@key" value="@val" required="@f.IsRequired" min="@f.MinValue" max="@f.MaxValue" />
+        }
+        else if (f.FieldType == FieldType.Date)
+        {
+            <input type="date" class="@cls" id="@key" name="@key" value="@val" required="@f.IsRequired" />
+        }
+        else if (f.FieldType == FieldType.Dropdown)
+        {
+            <select class="form-select @(err != null ? "is-invalid" : "")" id="@key" name="@key" required="@f.IsRequired">
+                <option value="">Select an option</option>
+                @foreach (var o in opts)
+                {
+                    <option value="@o" selected="@(val == o)">@o</option>
+                }
+            </select>
+        }
+    }
+    @if (err != null)
+    {
+        <div class="invalid-feedback d-block">@err</div>
+    }
+</div>

@@ -1,0 +1,104 @@
+@model SectionCtx
+@{
+    var s = Model.Section;
+    var ev = Model.Ev;
+    var content = s.Content;
+    var hasContent = !string.IsNullOrWhiteSpace(content);
+    var show = s.IsVisible && (hasContent || s.Type == SectionType.Venue || s.Type == SectionType.Contact);
+}
+@if (show)
+{
+    <section class="ev-section" id="sec-@s.Id">
+        <h2>@s.Title</h2>
+        @if (!string.IsNullOrEmpty(s.ImagePath))
+        {
+            <img class="ev-img" src="@s.ImagePath" alt="" loading="lazy" />
+        }
+
+        @if (s.Type == SectionType.About)
+        {
+            <p class="ev-text">@content</p>
+        }
+        else if (s.Type == SectionType.Schedule)
+        {
+            <ul class="ev-schedule">
+                @foreach (var r in ContentParser.Rows(content, 3))
+                {
+                    <li>
+                        <span class="ev-time">@r[0]</span>
+                        <div>
+                            <strong>@r[1]</strong>
+                            @if (r[2].Length > 0) { <div class="ev-muted">@r[2]</div> }
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+        else if (s.Type == SectionType.Speakers)
+        {
+            <div class="ev-grid">
+                @foreach (var r in ContentParser.Rows(content, 3))
+                {
+                    <div class="ev-person">
+                        <div class="ev-avatar" aria-hidden="true">@(r[0].Length > 0 ? r[0].Substring(0, 1).ToUpperInvariant() : "?")</div>
+                        <strong>@r[0]</strong>
+                        @if (r[1].Length > 0) { <div class="ev-muted">@r[1]</div> }
+                        @if (r[2].Length > 0) { <p class="ev-small">@r[2]</p> }
+                    </div>
+                }
+            </div>
+        }
+        else if (s.Type == SectionType.Sponsors)
+        {
+            <div class="ev-sponsors">
+                @foreach (var r in ContentParser.Rows(content, 2))
+                {
+                    if (ContentParser.IsHttpUrl(r[1]))
+                    {
+                        <a class="ev-sponsor" href="@r[1]" target="_blank" rel="noopener noreferrer">@r[0]</a>
+                    }
+                    else
+                    {
+                        <span class="ev-sponsor">@r[0]</span>
+                    }
+                }
+            </div>
+        }
+        else if (s.Type == SectionType.Venue)
+        {
+            if (hasContent)
+            {
+                <p class="ev-text">@content</p>
+            }
+            else
+            {
+                <p class="ev-text">@(ev.IsOnline ? "This is an online event. Joining details are sent after you register." : ev.Venue)</p>
+            }
+        }
+        else if (s.Type == SectionType.FAQ)
+        {
+            foreach (var r in ContentParser.Rows(content, 2))
+            {
+                <details class="ev-faq">
+                    <summary>@r[0]</summary>
+                    <p>@r[1]</p>
+                </details>
+            }
+        }
+        else if (s.Type == SectionType.Contact)
+        {
+            if (hasContent)
+            {
+                <p class="ev-text">@content</p>
+            }
+            else
+            {
+                <ul class="ev-contact">
+                    <li><strong>@ev.OrganizerName</strong></li>
+                    <li><a href="mailto:@ev.ContactEmail">@ev.ContactEmail</a></li>
+                    @if (!string.IsNullOrWhiteSpace(ev.ContactPhone)) { <li><a href="tel:@ev.ContactPhone">@ev.ContactPhone</a></li> }
+                </ul>
+            }
+        }
+    </section>
+}
