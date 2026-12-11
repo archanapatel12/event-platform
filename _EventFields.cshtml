@@ -1,0 +1,115 @@
+@model EventFormVm
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+<div class="panel">
+    <div class="panel-title">Basics</div>
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" maxlength="150" />
+        <span asp-validation-for="Name" class="field-error"></span>
+    </div>
+    <div class="row g-3 mb-3">
+        <div class="col-md-6">
+            <label asp-for="Category" class="form-label"></label>
+            <select asp-for="Category" class="form-select" asp-items="@(Themes.Categories.Select(c => new SelectListItem(c, c)))"></select>
+        </div>
+        @if (Model.IsEdit)
+        {
+            <div class="col-md-6">
+                <label asp-for="Slug" class="form-label"></label>
+                <div class="input-group">
+                    <span class="input-group-text">/event/</span>
+                    <input asp-for="Slug" class="form-control" maxlength="80" />
+                </div>
+                <span asp-validation-for="Slug" class="field-error"></span>
+                <div class="hint">Changing this breaks links you already shared.</div>
+            </div>
+        }
+    </div>
+    <div>
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="5" maxlength="5000"></textarea>
+        <span asp-validation-for="Description" class="field-error"></span>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-title">Date and place</div>
+    <div class="row g-3 mb-3">
+        <div class="col-md-4">
+            <label class="form-label" for="EventDate">Date</label>
+            <input type="date" class="form-control" id="EventDate" name="EventDate" value="@Model.EventDate.ToString("yyyy-MM-dd")" required />
+            @Html.ValidationMessage("EventDate", new { @class = "field-error" })
+        </div>
+        <div class="col-6 col-md-4">
+            <label class="form-label" for="StartTime">Start time</label>
+            <input type="time" class="form-control" id="StartTime" name="StartTime" value="@Model.StartTime.ToString("HH:mm")" required />
+            @Html.ValidationMessage("StartTime", new { @class = "field-error" })
+        </div>
+        <div class="col-6 col-md-4">
+            <label class="form-label" for="EndTime">End time</label>
+            <input type="time" class="form-control" id="EndTime" name="EndTime" value="@Model.EndTime.ToString("HH:mm")" required />
+            @Html.ValidationMessage("EndTime", new { @class = "field-error" })
+        </div>
+    </div>
+    <div class="mb-3">
+        <div class="form-label">Format</div>
+        <div class="btn-group" role="group" aria-label="Event format">
+            <input type="radio" class="btn-check" name="IsOnline" id="fmtOffline" value="false" checked="@(!Model.IsOnline)" />
+            <label class="btn btn-outline-secondary" for="fmtOffline">In person</label>
+            <input type="radio" class="btn-check" name="IsOnline" id="fmtOnline" value="true" checked="@Model.IsOnline" />
+            <label class="btn btn-outline-secondary" for="fmtOnline">Online</label>
+        </div>
+    </div>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="Venue" class="form-label">Venue / address <span class="hint">(required for in-person)</span></label>
+            <input asp-for="Venue" class="form-control" maxlength="300" />
+            <span asp-validation-for="Venue" class="field-error"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="OnlineLink" class="form-label">Online link <span class="hint">(optional)</span></label>
+            <input asp-for="OnlineLink" class="form-control" maxlength="300" placeholder="https://meet.example.com/..." />
+            <span asp-validation-for="OnlineLink" class="field-error"></span>
+        </div>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-title">Organizer and contact</div>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="OrganizerName" class="form-label"></label>
+            <input asp-for="OrganizerName" class="form-control" maxlength="120" />
+            <span asp-validation-for="OrganizerName" class="field-error"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="ContactEmail" class="form-label"></label>
+            <input asp-for="ContactEmail" class="form-control" type="email" maxlength="150" />
+            <span asp-validation-for="ContactEmail" class="field-error"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="ContactPhone" class="form-label"></label>
+            <input asp-for="ContactPhone" class="form-control" type="tel" maxlength="20" />
+            <span asp-validation-for="ContactPhone" class="field-error"></span>
+        </div>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-title">Media</div>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label" for="BannerFile">Event banner <span class="hint">(JPG, PNG, WEBP; max 3 MB)</span></label>
+            @if (!string.IsNullOrEmpty(Model.BannerPath)) { <div class="mb-2"><img src="@Model.BannerPath" class="img-preview" alt="Current banner" /></div> }
+            <input type="file" class="form-control" id="BannerFile" name="BannerFile" accept="image/*" />
+            @Html.ValidationMessage("BannerFile", new { @class = "field-error" })
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="LogoFile">Event logo</label>
+            @if (!string.IsNullOrEmpty(Model.LogoPath)) { <div class="mb-2"><img src="@Model.LogoPath" class="img-preview" alt="Current logo" /></div> }
+            <input type="file" class="form-control" id="LogoFile" name="LogoFile" accept="image/*" />
+            @Html.ValidationMessage("LogoFile", new { @class = "field-error" })
+        </div>
+    </div>
+</div>

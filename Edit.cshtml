@@ -1,0 +1,17 @@
+@model EventFormVm
+@{
+    ViewData["Title"] = "Edit event";
+    var id = ViewContext.RouteData.Values["id"];
+}
+<div class="page-head">
+    <div>
+        <div class="crumbs"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a> / <a asp-action="Manage" asp-route-id="@id">Event</a> / Edit details</div>
+        <h1>Edit event details</h1>
+    </div>
+</div>
+<form asp-action="Edit" asp-route-id="@id" method="post" enctype="multipart/form-data" novalidate>
+    <partial name="_EventFields" model="Model" />
+    <button type="submit" class="btn btn-brand" data-loading-text="Saving...">Save changes</button>
+    <a class="btn btn-outline-secondary" asp-action="Manage" asp-route-id="@id">Cancel</a>
+</form>
+@section Scripts { <partial name="_ValidationScripts" /> }

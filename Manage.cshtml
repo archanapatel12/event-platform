@@ -1,0 +1,145 @@
+@model ManageVm
+@{
+    var ev = Model.Ev;
+    ViewData["Title"] = ev.Name;
+    var publicUrl = Url.Action("Landing", "Public", new { slug = ev.Slug }, Context.Request.Scheme);
+    var maxDay = Math.Max(1, Model.Days.Max(d => d.Count));
+    var hasTickets = Model.Categories.Count > 0;
+    var isLive = ev.Status == EventStatus.Published || ev.Status == EventStatus.Closed;
+}
+<div class="page-head">
+    <div>
+        <div class="crumbs"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a> / Event</div>
+        <h1>@ev.Name <partial name="_StatusBadge" model="ev.Status" /></h1>
+        <div class="text-muted">@ev.EventDate.ToString("dddd, d MMMM yyyy") &middot; @ev.StartTime.ToString("h:mm tt") to @ev.EndTime.ToString("h:mm tt") &middot; @(ev.IsOnline ? "Online" : ev.Venue)</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary" asp-controller="Builder" asp-action="Preview" asp-route-id="@ev.Id" target="_blank">Preview page</a>
+        <a class="btn btn-outline-secondary" asp-controller="Participants" asp-action="Index" asp-route-id="@ev.Id">Participants</a>
+        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@ev.Id">Edit details</a>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-title">Public link</div>
+    @if (isLive)
+    {
+        <div class="input-group">
+            <input type="text" class="form-control mono" readonly value="@publicUrl" aria-label="Public event link" />
+            <button type="button" class="btn btn-outline-secondary" data-copy="@publicUrl">Copy</button>
+            <a class="btn btn-outline-secondary" href="@publicUrl" target="_blank" rel="noopener">Open</a>
+        </div>
+    }
+    else
+    {
+        <div class="text-muted">Your link will be <span class="mono">/event/@ev.Slug</span>. It becomes visible to everyone once you publish.</div>
+    }
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-md-3"><div class="stat"><div class="stat-value">@Model.Seats.TotalRegistrations</div><div class="stat-label">Total registrations</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat"><div class="stat-value">@Model.Seats.TotalRemaining</div><div class="stat-label">Seats remaining</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat"><div class="stat-value">@Model.Categories.Count</div><div class="stat-label">Ticket categories</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat"><div class="stat-value">@Model.FieldCount</div><div class="stat-label">Extra form fields</div></div></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="panel">
+            <div class="panel-title">Setup checklist</div>
+            <ul class="steps">
+                <li class="step done">
+                    <span class="step-dot">1</span>
+                    <div class="step-body"><div class="step-title">Event details</div><div class="row-sub">Name, date, venue, organizer and media</div></div>
+                    <a class="btn btn-outline-secondary btn-sm" asp-action="Edit" asp-route-id="@ev.Id">Edit</a>
+                </li>
+                <li class="step @(Model.SectionCount > 0 ? "done" : "")">
+                    <span class="step-dot">2</span>
+                    <div class="step-body"><div class="step-title">Landing page</div><div class="row-sub">@Model.SectionCount sections &middot; template: @ev.Template</div></div>
+                    <a class="btn btn-outline-secondary btn-sm" asp-controller="Builder" asp-action="Index" asp-route-id="@ev.Id">Design</a>
+                </li>
+                <li class="step done">
+                    <span class="step-dot">3</span>
+                    <div class="step-body"><div class="step-title">Registration form</div><div class="row-sub">Name and email plus @Model.FieldCount custom fields</div></div>
+                    <a class="btn btn-outline-secondary btn-sm" asp-controller="FormBuilder" asp-action="Index" asp-route-id="@ev.Id">Edit form</a>
+                </li>
+                <li class="step @(hasTickets ? "done" : "")">
+                    <span class="step-dot">4</span>
+                    <div class="step-body"><div class="step-title">Tickets and capacity</div><div class="row-sub">@(hasTickets ? Model.Categories.Count + " categories" : "Add at least one category to publish")</div></div>
+                    <a class="btn btn-outline-secondary btn-sm" asp-controller="Tickets" asp-action="Index" asp-route-id="@ev.Id">Set up</a>
+                </li>
+                <li class="step @(isLive ? "done" : "")">
+                    <span class="step-dot">5</span>
+                    <div class="step-body"><div class="step-title">Publish</div><div class="row-sub">@(isLive ? "Your page is live" : "Make the page public so people can register")</div></div>
+                    @if (ev.Status == EventStatus.Draft)
+                    {
+                        <form asp-action="SetStatus" asp-route-id="@ev.Id" method="post"><input type="hidden" name="op" value="publish" /><button class="btn btn-brand btn-sm" type="submit">Publish</button></form>
+                    }
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="panel">
+            <div class="panel-title">Event actions</div>
+            <div class="d-flex flex-wrap gap-2">
+                @if (ev.Status == EventStatus.Published)
+                {
+                    <form asp-action="SetStatus" asp-route-id="@ev.Id" method="post"><input type="hidden" name="op" value="close" /><button class="btn btn-outline-secondary btn-sm" type="submit">Close registrations</button></form>
+                    <form asp-action="SetStatus" asp-route-id="@ev.Id" method="post"><input type="hidden" name="op" value="unpublish" /><button class="btn btn-outline-secondary btn-sm" type="submit">Unpublish</button></form>
+                }
+                @if (ev.Status == EventStatus.Closed)
+                {
+                    <form asp-action="SetStatus" asp-route-id="@ev.Id" method="post"><input type="hidden" name="op" value="reopen" /><button class="btn btn-outline-secondary btn-sm" type="submit">Reopen registrations</button></form>
+                    <form asp-action="SetStatus" asp-route-id="@ev.Id" method="post"><input type="hidden" name="op" value="unpublish" /><button class="btn btn-outline-secondary btn-sm" type="submit">Unpublish</button></form>
+                }
+                @if (ev.Status == EventStatus.Cancelled)
+                {
+                    <form asp-action="SetStatus" asp-route-id="@ev.Id" method="post"><input type="hidden" name="op" value="reopen" /><button class="btn btn-outline-secondary btn-sm" type="submit">Restore as draft</button></form>
+                }
+                @if (ev.Status != EventStatus.Cancelled)
+                {
+                    <form asp-action="SetStatus" asp-route-id="@ev.Id" method="post" data-confirm="Cancel this event? The page will show a cancelled notice and registration stops."><input type="hidden" name="op" value="cancel" /><button class="btn btn-outline-danger btn-sm" type="submit">Cancel event</button></form>
+                }
+                <form asp-action="Delete" asp-route-id="@ev.Id" method="post" data-confirm="Delete this event and all its registrations permanently?"><button class="btn btn-danger btn-sm" type="submit">Delete event</button></form>
+            </div>
+            <div class="hint mt-3">Registration status right now: <strong>@Model.State</strong></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="panel">
+            <div class="panel-title">Registrations by ticket category</div>
+            @if (!hasTickets)
+            {
+                <div class="empty"><strong>No ticket categories</strong>Add one to start collecting registrations.</div>
+            }
+            @foreach (var c in Model.Categories)
+            {
+                var pct = c.Quantity == 0 ? 0 : (int)Math.Round(100.0 * c.Used / c.Quantity);
+                <div class="bar-row">
+                    <div class="d-flex justify-content-between"><strong>@c.Name</strong><span class="hint">@c.Used of @c.Quantity &middot; @c.Remaining left</span></div>
+                    <div class="bar-track"><div class="bar-fill" style="width:@(pct)%"></div></div>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="panel">
+            <div class="panel-title">Registrations, last 14 days</div>
+            <div class="spark" role="img" aria-label="Registrations per day for the last 14 days">
+                @foreach (var d in Model.Days)
+                {
+                    var h = d.Count == 0 ? 2 : Math.Max(6, (int)Math.Round(100.0 * d.Count / maxDay));
+                    <div class="spark-col" title="@d.Date.ToString("d MMM"): @d.Count">
+                        <div class="spark-bar @(d.Count == 0 ? "zero" : "")" style="height:@(h)%"></div>
+                        <div class="spark-label">@d.Date.Day</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

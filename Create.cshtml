@@ -1,0 +1,15 @@
+@model EventFormVm
+@{ ViewData["Title"] = "Create event"; }
+<div class="page-head">
+    <div>
+        <div class="crumbs"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a> / New event</div>
+        <h1>Create event</h1>
+        <div class="text-muted">Step 1 of 5: the basics. Next you will design the page, build the form and set tickets.</div>
+    </div>
+</div>
+<form asp-action="Create" method="post" enctype="multipart/form-data" novalidate>
+    <partial name="_EventFields" model="Model" />
+    <button type="submit" class="btn btn-brand" data-loading-text="Creating...">Create event and continue</button>
+    <a class="btn btn-outline-secondary" asp-controller="Dashboard" asp-action="Index">Cancel</a>
+</form>
+@section Scripts { <partial name="_ValidationScripts" /> }

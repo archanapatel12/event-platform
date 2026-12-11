@@ -1,0 +1,12 @@
+@model List<EventRow>
+@foreach (var e in Model)
+{
+    <div class="row-item">
+        <div class="row-thumb" style="@(e.BannerPath != null ? "background-image:url('" + e.BannerPath + "')" : null)"></div>
+        <div class="row-main">
+            <a asp-controller="Events" asp-action="Manage" asp-route-id="@e.Id">@e.Name</a>
+            <div class="row-sub">@e.Date.ToString("d MMM yyyy") &middot; @e.Category &middot; @e.Regs registered</div>
+        </div>
+        <partial name="_StatusBadge" model="e.Status" />
+    </div>
+}
