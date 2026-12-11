@@ -1,0 +1,17 @@
+@{
+    ViewData["Title"] = "Run events people register for";
+}
+<section class="hero-home">
+    <h1>Create an event page, collect registrations, and manage it all in one place.</h1>
+    <p>Build a landing page without code, design your own registration form, set ticket categories with seat limits, and export your participant list when you are done.</p>
+    <div class="d-flex flex-wrap gap-2 mt-4">
+        <a class="btn btn-brand btn-lg" asp-controller="Account" asp-action="Register">Create your organization</a>
+        <a class="btn btn-outline-secondary btn-lg" asp-controller="Account" asp-action="Login">Log in</a>
+    </div>
+</section>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="feature"><h3>Landing page builder</h3><p>Pick a template, set colours and fonts, add schedule, speakers, sponsors and FAQs, and reorder sections.</p></div></div>
+    <div class="col-md-4"><div class="feature"><h3>Your registration form</h3><p>Choose the fields you need, mark them required, and add dropdowns, radios and checkboxes.</p></div></div>
+    <div class="col-md-4"><div class="feature"><h3>Seats that manage themselves</h3><p>Ticket categories with quantities and dates. Registration closes automatically when seats run out.</p></div></div>
+</div>

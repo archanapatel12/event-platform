@@ -1,0 +1,11 @@
+@model EventStatus
+@{
+    var cls = Model switch
+    {
+        EventStatus.Published => "ok",
+        EventStatus.Draft => "draft",
+        EventStatus.Closed => "warn",
+        _ => "bad"
+    };
+}
+<span class="badge-status @cls">@Model</span>

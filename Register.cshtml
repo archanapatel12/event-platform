@@ -1,0 +1,54 @@
+@model RegisterVm
+@{ ViewData["Title"] = "Create account"; }
+<div class="auth-card wide">
+    <div class="panel">
+        <h1 class="h4 fw-bold mb-1">Create your organization account</h1>
+        <p class="text-muted mb-4">You get your own dashboard to create and manage events.</p>
+
+        <form asp-action="Register" method="post" enctype="multipart/form-data" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" maxlength="120" autocomplete="organization" />
+                <span asp-validation-for="Name" class="field-error"></span>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" type="email" autocomplete="email" />
+                    <span asp-validation-for="Email" class="field-error"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Phone" class="form-label"></label>
+                    <input asp-for="Phone" class="form-control" type="tel" autocomplete="tel" />
+                    <span asp-validation-for="Phone" class="field-error"></span>
+                </div>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="Password" class="field-error"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ConfirmPassword" class="form-label"></label>
+                    <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="3" maxlength="2000"></textarea>
+                <span asp-validation-for="Description" class="field-error"></span>
+            </div>
+            <div class="mb-4">
+                <label class="form-label" for="Logo">Logo <span class="hint">(optional, max 3 MB)</span></label>
+                <input type="file" id="Logo" name="Logo" class="form-control" accept="image/*" />
+                <span asp-validation-for="Logo" class="field-error"></span>
+            </div>
+            <button type="submit" class="btn btn-brand w-100" data-loading-text="Creating account...">Create account</button>
+        </form>
+        <p class="text-center text-muted mt-3 mb-0">Already registered? <a asp-action="Login">Log in</a></p>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScripts" /> }

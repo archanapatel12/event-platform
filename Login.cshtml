@@ -1,0 +1,24 @@
+@model LoginVm
+@{ ViewData["Title"] = "Log in"; }
+<div class="auth-card">
+    <div class="panel">
+        <h1 class="h4 fw-bold mb-4">Log in to your dashboard</h1>
+        <form asp-action="Login" method="post" novalidate>
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" type="email" autocomplete="email" />
+                <span asp-validation-for="Email" class="field-error"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="Password" class="field-error"></span>
+            </div>
+            <button type="submit" class="btn btn-brand w-100" data-loading-text="Logging in...">Log in</button>
+        </form>
+        <p class="text-center text-muted mt-3 mb-0">New here? <a asp-action="Register">Create an account</a></p>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScripts" /> }

@@ -1,0 +1,9 @@
+@{
+    int code = ViewBag.Code ?? 404;
+    ViewData["Title"] = code == 404 ? "Page not found" : "Error " + code;
+}
+<div class="auth-card text-center">
+    <h1 class="h3 fw-bold">@(code == 404 ? "We can't find that page" : "Something went wrong (" + code + ")")</h1>
+    <p class="text-muted">@(code == 404 ? "The link may be wrong, or the event may not be published yet." : "Please go back and try again.")</p>
+    <a class="btn btn-brand" asp-controller="Home" asp-action="Index">Back to home</a>
+</div>
