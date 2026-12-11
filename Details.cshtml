@@ -1,0 +1,40 @@
+@model Registration
+@{
+    ViewData["Title"] = "Participant";
+    var answers = Model.GetAnswers();
+}
+<div class="page-head">
+    <div>
+        <div class="crumbs"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a> / <a asp-controller="Events" asp-action="Manage" asp-route-id="@Model.EventId">@Model.Event.Name</a> / <a asp-action="Index" asp-route-id="@Model.EventId">Participants</a> / @Model.Name</div>
+        <h1>@Model.Name</h1>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="Index" asp-route-id="@Model.EventId">Back to list</a>
+</div>
+
+<div class="panel">
+    <dl class="row mb-0">
+        <dt class="col-sm-3">Registration ID</dt><dd class="col-sm-9 mono">@Model.Code</dd>
+        <dt class="col-sm-3">Email</dt><dd class="col-sm-9">@Model.Email</dd>
+        <dt class="col-sm-3">Phone</dt><dd class="col-sm-9">@(string.IsNullOrEmpty(Model.Phone) ? "Not provided" : Model.Phone)</dd>
+        <dt class="col-sm-3">Ticket category</dt><dd class="col-sm-9">@Model.TicketCategory.Name</dd>
+        <dt class="col-sm-3">Registered</dt><dd class="col-sm-9">@Model.CreatedAt.ToString("d MMM yyyy, h:mm tt")</dd>
+    </dl>
+</div>
+
+<div class="panel">
+    <div class="panel-title">Form answers</div>
+    @if (answers.Count == 0)
+    {
+        <div class="empty">This participant did not fill any extra fields.</div>
+    }
+    else
+    {
+        <dl class="row mb-0">
+            @foreach (var a in answers)
+            {
+                <dt class="col-sm-3">@a.Label</dt>
+                <dd class="col-sm-9" style="white-space:pre-line">@a.Value</dd>
+            }
+        </dl>
+    }
+</div>
