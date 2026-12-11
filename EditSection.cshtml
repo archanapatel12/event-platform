@@ -1,0 +1,45 @@
+@model EditSectionVm
+@{
+    var ev = Model.Ev;
+    var s = Model.Section;
+    ViewData["Title"] = "Edit section";
+    var help = SectionInfo.Help(s.Type);
+    var placeholder = SectionInfo.Placeholder(s.Type);
+}
+<div class="page-head">
+    <div>
+        <div class="crumbs"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a> / <a asp-controller="Events" asp-action="Manage" asp-route-id="@ev.Id">@ev.Name</a> / <a asp-action="Index" asp-route-id="@ev.Id">Landing page</a> / @s.Type</div>
+        <h1>Edit section</h1>
+    </div>
+</div>
+
+<form asp-action="EditSection" asp-route-id="@ev.Id" asp-route-sectionId="@s.Id" method="post" enctype="multipart/form-data" class="panel" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <div class="mb-3">
+        <label class="form-label" for="Title">Section title</label>
+        <input type="text" class="form-control" id="Title" name="Title" value="@s.Title" maxlength="120" required />
+        @Html.ValidationMessage("Title", new { @class = "field-error" })
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="Content">Content</label>
+        <textarea class="form-control @(s.Type == SectionType.About ? "" : "mono")" id="Content" name="Content" rows="10" maxlength="4000" placeholder="@placeholder">@s.Content</textarea>
+        <div class="hint">@help</div>
+        @Html.ValidationMessage("Content", new { @class = "field-error" })
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="Image">Section image <span class="hint">(optional)</span></label>
+        @if (!string.IsNullOrEmpty(s.ImagePath))
+        {
+            <div class="mb-2"><img src="@s.ImagePath" class="img-preview" alt="Current section image" /></div>
+            <div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="RemoveImage" name="RemoveImage" value="true" /><label class="form-check-label" for="RemoveImage">Remove current image</label></div>
+        }
+        <input type="file" class="form-control" id="Image" name="Image" accept="image/*" />
+        @Html.ValidationMessage("Image", new { @class = "field-error" })
+    </div>
+    <div class="form-check form-switch mb-4">
+        <input class="form-check-input" type="checkbox" role="switch" id="IsVisible" name="IsVisible" value="true" checked="@s.IsVisible" />
+        <label class="form-check-label" for="IsVisible">Show this section on the page</label>
+    </div>
+    <button class="btn btn-brand" type="submit" data-loading-text="Saving...">Save section</button>
+    <a class="btn btn-outline-secondary" asp-action="Index" asp-route-id="@ev.Id">Back</a>
+</form>

@@ -1,16 +1,89 @@
-@model List<EventRow>
-@{ ViewData["Title"] = "My events"; }
+@model TicketsVm
+@{
+    var ev = Model.Ev;
+    var edit = Model.Edit;
+    ViewData["Title"] = "Tickets and capacity";
+    string Dt(DateTime? d) => d.HasValue ? d.Value.ToString("yyyy-MM-ddTHH:mm") : "";
+}
 <div class="page-head">
-    <h1>My events</h1>
-    <a class="btn btn-brand" asp-action="Create">Create new event</a>
+    <div>
+        <div class="crumbs"><a asp-controller="Dashboard" asp-action="Index">Dashboard</a> / <a asp-controller="Events" asp-action="Manage" asp-route-id="@ev.Id">@ev.Name</a> / Tickets</div>
+        <h1>Tickets and capacity</h1>
+        <div class="text-muted">Registration is free. Categories decide who registers and how many seats each group gets.</div>
+    </div>
 </div>
-<div class="panel">
-    @if (Model.Count == 0)
-    {
-        <div class="empty"><strong>You have not created any events</strong>Start with the basics. You can design the page and form afterwards.</div>
-    }
-    else
-    {
-        <partial name="~/Views/Dashboard/_EventList.cshtml" model="Model" />
-    }
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="panel">
+            <div class="panel-title">Ticket categories</div>
+            @if (Model.Tickets.Count == 0)
+            {
+                <div class="empty"><strong>No ticket categories yet</strong>Add at least one, for example General, Student Pass or VIP.</div>
+            }
+            @foreach (var t in Model.Tickets)
+            {
+                var used = Model.Seats.Used.GetValueOrDefault(t.Id);
+                var left = Model.Seats.Remaining.GetValueOrDefault(t.Id);
+                <div class="list-card">
+                    <div class="grow">
+                        <div class="title">@t.Name</div>
+                        <div class="sub">@used of @t.Quantity registered &middot; @left left@(string.IsNullOrWhiteSpace(t.Description) ? "" : " · " + t.Description)</div>
+                    </div>
+                    <a class="btn btn-outline-secondary btn-sm" asp-action="Index" asp-route-id="@ev.Id" asp-route-editId="@t.Id">Edit</a>
+                    <form asp-action="DeleteCategory" asp-route-id="@ev.Id" method="post" data-confirm="Delete the category &quot;@t.Name&quot;?">
+                        <input type="hidden" name="ticketId" value="@t.Id" />
+                        <button class="btn btn-outline-danger btn-sm" type="submit">Delete</button>
+                    </form>
+                </div>
+            }
+        </div>
+
+        <form asp-action="SaveCategory" asp-route-id="@ev.Id" method="post" class="panel" novalidate>
+            <div class="panel-title">@(edit.Id.HasValue ? "Edit category" : "Add a category")</div>
+            <input type="hidden" name="Id" value="@edit.Id" />
+            <div class="row g-3 mb-3">
+                <div class="col-md-8">
+                    <label class="form-label" for="Name">Name</label>
+                    <input type="text" class="form-control" id="Name" name="Name" value="@edit.Name" maxlength="60" required />
+                    @Html.ValidationMessage("Name", new { @class = "field-error" })
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="Quantity">Seats</label>
+                    <input type="number" class="form-control" id="Quantity" name="Quantity" value="@edit.Quantity" min="1" max="100000" required />
+                    @Html.ValidationMessage("Quantity", new { @class = "field-error" })
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="Description">Description <span class="hint">(optional)</span></label>
+                <input type="text" class="form-control" id="Description" name="Description" value="@edit.Description" maxlength="200" />
+            </div>
+            <button class="btn btn-brand" type="submit" data-loading-text="Saving...">@(edit.Id.HasValue ? "Save category" : "Add category")</button>
+            @if (edit.Id.HasValue) { <a class="btn btn-outline-secondary" asp-action="Index" asp-route-id="@ev.Id">Cancel</a> }
+        </form>
+    </div>
+
+    <div class="col-lg-5">
+        <form asp-action="SaveSettings" asp-route-id="@ev.Id" method="post" class="panel" novalidate>
+            <div class="panel-title">Limits and dates</div>
+            <div class="mb-3">
+                <label class="form-label" for="MaxRegistrations">Maximum registrations for the event</label>
+                <input type="number" class="form-control" id="MaxRegistrations" name="MaxRegistrations" value="@ev.MaxRegistrations" min="1" />
+                <div class="hint">Leave empty for no overall limit. Currently @Model.Seats.TotalRegistrations registered.</div>
+                @Html.ValidationMessage("MaxRegistrations", new { @class = "field-error" })
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="RegStart">Registration opens</label>
+                <input type="datetime-local" class="form-control" id="RegStart" name="RegStart" value="@Dt(ev.RegStart)" />
+                @Html.ValidationMessage("RegStart", new { @class = "field-error" })
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="RegEnd">Registration closes</label>
+                <input type="datetime-local" class="form-control" id="RegEnd" name="RegEnd" value="@Dt(ev.RegEnd)" />
+                <div class="hint">Registration also stops automatically when seats run out. Times are in IST.</div>
+                @Html.ValidationMessage("RegEnd", new { @class = "field-error" })
+            </div>
+            <button class="btn btn-brand" type="submit" data-loading-text="Saving...">Save limits</button>
+        </form>
+    </div>
 </div>
